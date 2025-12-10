@@ -1,0 +1,64 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: medi-ecom-app
+    restart: unless-stopped
+    working_dir: /app
+    environment:
+      - DB_HOST=db
+      - DB_PORT=3306
+      - DB_DATABASE=medi_ecom
+      - DB_USERNAME=medi_user
+      - DB_PASSWORD=password123
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/vendor
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+    networks:
+      - medi-ecom
+
+  db:
+    image: mysql:8.0
+    container_name: medi-ecom-db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: medi_ecom
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_PASSWORD: password123
+      MYSQL_USER: medi_user
+    volumes:
+      - dbdata:/var/lib/mysql
+    ports:
+      - "3306:3306"
+    networks:
+      - medi-ecom
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: medi-ecom-phpmyadmin
+    restart: unless-stopped
+    environment:
+      PMA_HOST: db
+      PMA_USER: medi_user
+      PMA_PASSWORD: password123
+    ports:
+      - "8080:80"
+    depends_on:
+      - db
+    networks:
+      - medi-ecom
+
+volumes:
+  dbdata:
+
+networks:
+  medi-ecom:
+    driver: bridge
